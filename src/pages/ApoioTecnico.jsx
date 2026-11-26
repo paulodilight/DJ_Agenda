@@ -667,7 +667,7 @@ function FolgaChip({ tecnico, cor, dataStr, onDragStart, isDragging, onRemover }
       onDragEnd={() => {}}
       className={clsx(
         'group/fchip inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border select-none cursor-grab active:cursor-grabbing transition-opacity',
-        cor?.row ?? 'bg-orange-400/[0.18] text-orange-400 border-orange-400/30',
+        cor?.chip ?? 'bg-orange-400/15 text-orange-400 border-orange-400/30',
         isDragging ? 'opacity-30' : 'opacity-100'
       )}
     >
@@ -1876,9 +1876,9 @@ export function ApoioTecnico() {
                     {/* Equipamentos — saídas do dia */}
                     {equipSemana.filter(e => e.saida_at?.slice(0,10) === dataStr).map(eq => (
                       <div key={`eq-${eq.id}`}
-                        className="px-1.5 py-1 rounded border-l-2 border border-amber-500/40 bg-amber-500/[0.07] cursor-default">
-                        <span className="text-[9px] font-bold text-amber-400/60 uppercase tracking-wide">Equip.</span>
-                        <p className="text-[10px] font-semibold text-amber-300 truncate">{eq.equipamentos?.nome ?? '—'}</p>
+                        className="px-1.5 py-1 rounded border-l-2 border border-violet-500/40 bg-violet-500/[0.07] cursor-default">
+                        <span className="text-[9px] font-bold text-violet-400/60 uppercase tracking-wide">Equip.</span>
+                        <p className="text-[10px] font-semibold text-violet-300 truncate">{eq.equipamentos?.nome ?? '—'}</p>
                       </div>
                     ))}
 
