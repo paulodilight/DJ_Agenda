@@ -1187,8 +1187,7 @@ export function ApoioTecnico() {
     const query = supaEventos
       .from('supa_tarefas')
       .select('id, tarefa, responsavel, estado, hora, data_conclusao')
-      .or(`and(data_conclusao.gte.${inicio},data_conclusao.lte.${fim}),data_conclusao.is.null`)
-      .not('estado', 'in', '("concluída","fechada","cancelada")')
+      .not('estado', 'in', '(concluída,fechada,cancelada)')
       .then(({ data }) => data ?? [])
     Promise.race([query, timeout]).then(setTarefasSemana).catch(() => setTarefasSemana([]))
   }, [semana7, vista])
@@ -1876,7 +1875,7 @@ export function ApoioTecnico() {
                     {/* Equipamentos — saídas do dia */}
                     {equipSemana.filter(e => e.saida_at?.slice(0,10) === dataStr).map(eq => (
                       <div key={`eq-${eq.id}`}
-                        className="px-1.5 py-1 rounded border-l-2 border border-violet-500/40 bg-violet-500/[0.07] cursor-default">
+                        className="px-1.5 py-1 rounded border-l-4 border border-violet-400/20 border-l-violet-400/70 bg-violet-400/[0.08] cursor-default">
                         <span className="text-[9px] font-bold text-violet-400/60 uppercase tracking-wide">Equip.</span>
                         <p className="text-[10px] font-semibold text-violet-300 truncate">{eq.equipamentos?.nome ?? '—'}</p>
                       </div>
