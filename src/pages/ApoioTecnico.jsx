@@ -667,7 +667,7 @@ function FolgaChip({ tecnico, cor, dataStr, onDragStart, isDragging, onRemover }
       onDragEnd={() => {}}
       className={clsx(
         'group/fchip inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border select-none cursor-grab active:cursor-grabbing transition-opacity',
-        cor?.chip ?? 'bg-orange-400/15 text-orange-400 border-orange-400/30',
+        cor?.row ?? 'bg-orange-400/[0.18] text-orange-400 border-orange-400/30',
         isDragging ? 'opacity-30' : 'opacity-100'
       )}
     >
@@ -1193,6 +1193,19 @@ export function ApoioTecnico() {
     Promise.race([query, timeout]).then(setTarefasSemana).catch(() => setTarefasSemana([]))
   }, [semana7, vista])
 
+  // Equipamentos saídas da semana visível
+  const [equipSemana, setEquipSemana] = useState([])
+  useEffect(() => {
+    if (vista !== 'semana') return
+    const inicio = semana7[0]; const fim = semana7[6]
+    supabase.from('evento_equipamentos')
+      .select('id, saida_at, equipamento_id, equipamentos(id, nome)')
+      .gte('saida_at', inicio + 'T00:00:00')
+      .lte('saida_at', fim + 'T23:59:59')
+      .then(({ data }) => setEquipSemana(data ?? []))
+      .catch(() => setEquipSemana([]))
+  }, [semana7, vista])
+
   // LMD por dia: data → tecIds (explícitos via agendamento ou evento)
   const lmdPorDia = useMemo(() => {
     const m = {}
@@ -1695,10 +1708,12 @@ export function ApoioTecnico() {
                             const corChipStyles = corResp ? corPorChave(corResp) : null
                             const corEstado = corChipStyles?.chip ?? 'border-border/50 bg-surface-2 text-accent-muted'
                             return (
-                              <div key={`t-${t.id}`} onClick={() => setModalTarefa(t)} className={clsx('px-1.5 py-0.5 rounded border flex items-center gap-1 cursor-pointer hover:brightness-125 transition-all', corEstado)}>
-                                <span className="text-[9px] font-bold opacity-50 shrink-0 tabular-nums">{t.hora ? t.hora.slice(0,5) : ''}</span>
-                                <span className="text-[10px] font-semibold truncate flex-1">{t.tarefa}</span>
-                                {t.responsavel && <span className="text-[9px] opacity-60 shrink-0">{t.responsavel.split(' ')[0]}</span>}
+                              <div key={`t-${t.id}`} onClick={() => setModalTarefa(t)} className={clsx('px-1.5 py-1 rounded border-l-2 border border-yellow-400/60 cursor-pointer hover:brightness-110 transition-all', corEstado)}>
+                                <div className="flex items-center gap-1">
+                                  {t.hora && <span className="text-[9px] font-bold opacity-50 shrink-0 tabular-nums">{t.hora.slice(0,5)}</span>}
+                                  <span className="text-[10px] font-semibold truncate">{t.tarefa}</span>
+                                </div>
+                                {t.responsavel && <p className="text-[9px] opacity-70 truncate mt-0.5">{t.responsavel}</p>}
                               </div>
                             )
                           }
@@ -1857,6 +1872,15 @@ export function ApoioTecnico() {
                         </div>
                       )
                     })()}
+
+                    {/* Equipamentos — saídas do dia */}
+                    {equipSemana.filter(e => e.saida_at?.slice(0,10) === dataStr).map(eq => (
+                      <div key={`eq-${eq.id}`}
+                        className="px-1.5 py-1 rounded border-l-2 border border-amber-500/40 bg-amber-500/[0.07] cursor-default">
+                        <span className="text-[9px] font-bold text-amber-400/60 uppercase tracking-wide">Equip.</span>
+                        <p className="text-[10px] font-semibold text-amber-300 truncate">{eq.equipamentos?.nome ?? '—'}</p>
+                      </div>
+                    ))}
 
                     {/* Folga — sempre no fundo, aceita drop */}
                     <div
